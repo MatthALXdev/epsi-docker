@@ -78,3 +78,47 @@
  - Les conteneurs ont été supprimés et recréés, mais les données ont survécu grâce aux volumes nommés : la persistance est validée
 
 ![epsi-docker](docs/1-07-4.png) 
+
+## Niveau 2
+
+### 1. CAPTURE 2-01
+ - 1.1 Création du Dockerfile basé sur l'image wordpress:latest
+ - 1.2 Ajout d'un HEALTHCHECK
+ - 1.3 Erreur au build  `'docker buildx build' requires 1 argument`
+   - Cause : j'avais oublié le `.` à la fin de la commande
+   - Correction : docker build -t wp-2 .
+
+![epsi-docker](docs/2-01.png) 
+
+### 2. CAPTURE 2-02
+ - 2.1 docker images wp-2
+ - 2.2 Arrêt de l'ancien conteneur wp pour libérer le port 3000
+ - 2.3 Lancement de wp-2-container depuis l'image `wp-2`, avec la restart policy --restart unless-stopped et la limite mémoire --memory 512m
+
+![epsi-docker](docs/2-02.png) 
+
+### 3. CAPTURES 2-03 et 2-04
+
+ - 3.1 Section Containers : mysql (172.18.0.2) et wp-2-container (172.18.0.3) sont bien sur le même réseau
+
+![epsi-docker](docs/2-03.png) 
+
+
+
+![epsi-docker](docs/2-04.png) 
+
+### 4. CAPTURE 2-05
+ - 4.1 Création d'un fichier .env pour regrouper les mots de passe et variables de connexion
+ - 4.2 Ajout de .env au .gitignore
+ - 4.3 Suppression de l'ancien wp et de mysql, puis relance de MySQL avec --env-file .env
+ - 4.4 Erreur au lancement de WordPress : `pull access denied for wp-custom`
+   - Cause : mauvais nom d'image, wp-custom n'existe pas, mon image s'appelle wp-2. Docker a donc tenté de la télécharger sur Docker Hub
+   - Correction : suppression de wp-2-container et relance avec --env-file .env sur l'image wp-2
+
+![epsi-docker](docs/2-05.png) 
+
+### 5. CAPTURE 2-06
+ - 5.1 docker ps  wp-2-container est healthy, le health check passe
+ - 5.2 mysql et wp-2-container tournent avec la configuration lue depuis le .env
+
+![epsi-docker](docs/2-06.png) 
