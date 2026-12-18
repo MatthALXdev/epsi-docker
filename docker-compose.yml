@@ -1,0 +1,35 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - mysql-volume:/var/lib/mysql
+
+  wp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:80"
+    volumes:
+      - wp-volume:/var/www/html
+    depends_on: [mysql]
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+  phpmyadmin:
+    image: phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "8081:80"
+    depends_on: [mysql]
+
+volumes:
+  mysql-volume:
+    external: true
+  wp-volume:
+    external: true
