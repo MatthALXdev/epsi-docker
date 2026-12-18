@@ -122,3 +122,43 @@
  - 5.2 mysql et wp-2-container tournent avec la configuration lue depuis le .env
 
 ![epsi-docker](docs/2-06.png) 
+
+## Niveau 3
+### 1. CAPTURES 3-01 et 3-02
+ - 1.1 Création de docker-compose.yml : services mysql et wp, avec restart, .env, port 3000, volumes et limite de 512M
+ - 1.2 wp est construit depuis  Dockerfile 
+ - 1.3 Volumes déclarés `external: true` : Compose réutilise `mysql-volume` et `wp-volume`, l'article est conservé
+
+  - 1.4 docker compose up -d --build => l'image est construite et Compose crée son propre réseau epsi-docker_default
+
+![epsi-docker](docs/3-01.png) 
+
+![epsi-docker](docs/3-02.png) 
+
+### 2. CAPTURE 3-03
+ - 2.1 `docker compose ps` : mysql et wp sont up et healthy
+ - 2.2 `docker compose down` : conteneurs et réseau supprimés, mais pas les volumes
+ - 2.3 `docker compose up -d` : toute la stack repart en une seule commande
+
+![epsi-docker](docs/3-03.png) 
+
+### 3. CAPTURE 3-04
+ - 3.1 Ajout du service phpmyadmin sur port 8081
+ - 3.2 `docker compose up -d` : seul phpMyAdmin est téléchargé et démarré
+
+![epsi-docker](docs/3-04.png) 
+
+### 4. CAPTURE 3-05
+ - 4.1 http://localhost:8081 : connexion en root, la base wordpress est visible
+ - 4.2 root@172.19.0.4 : phpMyAdmin passe par le réseau Compose (172.19), pas par l'ancien (172.18)
+
+![epsi-docker](docs/3-05.png) 
+
+### 5. CAPTURE 3-06
+ - 5.1 docker compose ps : les trois services sont ok
+ - 5.2 mysql affiche 3306/tcp sans 0.0.0.0: : aucun port publié sur l'hôte, seul le réseau Compose y accède
+ - 5.3 La stack complète est décrite dans un seul fichier
+
+![epsi-docker](docs/3-06.png) 
+
+
